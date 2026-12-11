@@ -83,13 +83,13 @@ def transform(raw_rows):
                 q=q+o+";"    
                 i["reason"]=q
             bad_rows.append(i)
-        if i["order_id"] in seen_ids:
-                bb="Duplicate order_id in this run"
-                i["reason"]=bb
-                bad_rows.append(i)
-        if r:
-                seen_ids.add(r["order_id"])
-                good_rows.append(r)
+        elif r:
+            seen_ids.add(r["order_id"])
+            good_rows.append(r)
+        elif i["order_id"] in seen_ids:
+            bb="Duplicate order_id in this run"
+            i["reason"]=bb
+            bad_rows.append(i)
     return good_rows, bad_rows
 
 

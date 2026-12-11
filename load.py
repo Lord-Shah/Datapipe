@@ -21,17 +21,17 @@ def open_workbook(path):
         return wb
 def existing_order_ids(sheet):
     s=set()
-    for row in sheet.iter_rows(min_row=2, max_col=1, values_only=True):
+    for row in sheet.iter_rows(min_row=2, values_only=True):
         s.add(row[0])
     return s
 def rejected_key(values):
+    rr=[]
     for i in values:
         if i==None:
-            i=""
+            rr.append("")
         else:
-            i=str(i)
-    values=tuple(values)
-    return values
+            rr.append(str(i))
+    return tuple(rr)
 def existing_rejected_keys(sheet):
     ss=set()
     for row in sheet.iter_rows(min_row=2, values_only=True):
@@ -56,11 +56,11 @@ def add_rejected_rows(sheet, rows):
     yy=existing_rejected_keys(sheet)
     counter=0
     for i in rows:
-        if i["order_id"] in yy:
-           return
-        else:
-                sheet.append([rows[counter][j] for j in sources.REJECTED_COLUMNS])
-                yy.add(i["order_id"])
+        ee=[rows[counter].get(j) for j in sources.REJECTED_COLUMNS]
+        tester=rejected_key(ee)
+        if tester not in yy:
+                    sheet.append(ee)
+                    yy.add(i["order_id"])
         counter=counter+1
     return
 def load(path, good_rows, bad_rows):

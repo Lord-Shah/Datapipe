@@ -1,20 +1,20 @@
 def calculate_summary(sales_sheet):
     store_totals={"Pune":0, "Mumbai":0, "Nagpur":0, "Nashik":0}
-    for row in sales_sheet.iter_rows(min_row=2):
+    for row in sales_sheet.iter_rows(min_row=2, values_only=True):
         if row[1]=="Pune":
-            store_totals["Pune"]=store_totals["Pune"]+row[6]
+            store_totals["Pune"]=store_totals["Pune"]+float(row[6])
         elif row[1]=="Mumbai":
-            store_totals["Mumbai"]=store_totals["Mumbai"]+row[6]
+            store_totals["Mumbai"]=store_totals["Mumbai"]+float(row[6])
         elif row[1]=="Nagpur":
-            store_totals["Nagpur"]=store_totals["Nagpur"]+row[6]
+            store_totals["Nagpur"]=store_totals["Nagpur"]+float(row[6])
         elif row[1]=="Nashik":
-            store_totals["Nashik"]=store_totals["Nashik"]+row[6]
+            store_totals["Nashik"]=store_totals["Nashik"]+float(row[6])
     product_totals={}
-    for row in sales_sheet.iter_rows(min_row=2):
+    for row in sales_sheet.iter_rows(min_row=2, values_only=True):
         if row[3] not in product_totals:
             product_totals.update({row[3]:row[6]})
         else:
-            product_totals[row[3]]=product_totals[row[3]]+row[6]
+            product_totals[row[3]]=product_totals[row[3]]+float(row[6])
     total_revenue=0
     for i in store_totals.values():
         total_revenue=total_revenue+i
@@ -25,7 +25,7 @@ def write_summary(workbook):
     sheet=workbook["Summary"]
     sheet.delete_rows(1, sheet.max_row)
     c=calculate_summary(workbook["Sales"])
-    sheet.append(["Total Revenue", 2000])
+    sheet.append(["Total Revenue", c[0]])
     sheet.append(["Store", "Revenue"])
     sheet.append([])
     sorted_values=dict(sorted(c[1].items(), key=lambda item: item[1], reverse=True))
@@ -48,7 +48,7 @@ def add_run_history(workbook, stats):
     time=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     failed_sources=""
     for i in stats["failed_sources"]:
-        failed_sources=", "+i
+        failed_sources=failed_sources+", "+i
     stats["failed_sources"]=failed_sources
     # import openpyxl as op
     # wb=op.load_workbook(workbook)
